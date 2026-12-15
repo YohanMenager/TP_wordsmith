@@ -1,73 +1,40 @@
 name: Build WordSmith
 run-name: Build WordSmith
-on: [push]
-  # pull_request:
-  #   types: [labeled]
-  #   branches:
-  #     - main
+on: 
+  pull_request:
+    types: [labeled]
   
 jobs:
-  build-and-push-db:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v2
-
-      - name: connect to dockerHUB
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v1
-
-      - name: Build and push db
-        uses: docker/build-push-action@v6
-        with:
+build-and-push:
+  runs-on: ubuntu-latest
+  strategy:
+    matrix:
+      service: 
+        - name: db
           context: ./db
-          push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/wordsmith-db:latest
-  build-and-push-web:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v2
-
-      - name: connect to dockerHUB
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v1
-
-      - name: Build and push web
-        uses: docker/build-push-action@v6
-        with:
+        - name: web
           context: ./web
-          push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/wordsmith-web:latest
-
-  build-and-push-words:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v2
-
-      - name: connect to dockerHUB
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v1
-
-      - name: Build and push words
-        uses: docker/build-push-action@v6
-        with:
+        - name: words
           context: ./words
-          push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/wordsmith-words:latest
+  steps:
+    - name: Checkout repository
+      uses: actions/checkout@v2
+     steps:
+       - name: Checkout repository
+         uses: actions/checkout@v2
+       - name: connect to dockerHUB
+         uses: docker/login-action@v3
+         with:
+           username: ${{ secrets.DOCKER_USERNAME }}
+           password: ${{ secrets.DOCKER_PASSWORD }}
+       - name: Set up Docker Buildx
+         uses: docker/setup-buildx-action@v1
+       - name: Build and push ${{matrix.service.name}}
+         uses: docker/build-push-action@v6
+         with:
+           context: ${{matrix.service.context}}
+           push: true
+           tags: ${{matrix.service.tags}}
