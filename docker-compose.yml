@@ -1,11 +1,11 @@
-services : 
+services:
   db:
-    build: db
+    image: yohananas/wordsmith-db:pr-12
   words:
-    build: words
+    image: yohananas/wordsmith-words:pr-12
     depends_on:
       - db
   web:
-    build: web
+    image: yohananas/wordsmith-web:pr-12
     ports:
-      - 9999:80
+      - "9999:80"
